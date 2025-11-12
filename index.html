@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader - Program +</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b5998;
+            --primary-dark: #2d4373;
+            --secondary: #4267B2;
+            --accent: #1877F2;
+            --light: #f7f8fa;
+            --dark: #1c1e21;
+            --darker: #18191a;
+            --card-bg: #242526;
+            --text: #e4e6eb;
+            --text-light: #b0b3b8;
+            --bg: #18191a;
+            --success: #42b883;
+            --error: #ed4c5c;
+            --warning: #f0ad4e;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --tiktok-pink: #fe2c55;
+            --tiktok-blue: #25f4ee;
+        }
+
+        [data-theme="light"] {
+            --primary: #3b5998;
+            --primary-dark: #2d4373;
+            --secondary: #4267B2;
+            --card-bg: #ffffff;
+            --text: #1c1e21;
+            --text-light: #65676b;
+            --bg: #f0f2f5;
+            --light: #1c1e21;
+            --dark: #f7f8fa;
+            --darker: #e4e6eb;
+            --error: #d6424c;
+            --warning: #e09a3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            margin: 0 auto;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            color: var(--text);
+            border-radius: 50px;
+            padding: 10px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-weight: 500;
+        }
+
+        .theme-toggle i {
+            font-size: 1rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--tiktok-pink), var(--tiktok-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .downloader-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(59, 89, 152, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .url-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid rgba(59, 89, 152, 0.2);
+            background: var(--darker);
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .url-input:focus {
+            outline: none;
+            border-color: var(--tiktok-pink);
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, var(--tiktok-pink), var(--tiktok-blue));
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(254, 44, 85, 0.3);
+        }
+        
+        .download-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .video-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .video-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .video-thumbnail {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .video-thumbnail img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .download-option {
+            background: var(--darker);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .option-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .option-btn {
+            background: linear-gradient(135deg, var(--tiktok-pink), var(--tiktok-blue));
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            text-decoration: none;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(254, 44, 85, 0.3);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(254, 44, 85, 0.2);
+            border-radius: 50%;
+            border-top: 4px solid var(--tiktok-pink);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        .error-message {
+            display: none;
+            background: rgba(237, 76, 92, 0.2);
+            color: var(--error);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .instructions {
+            background: var(--darker);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 1rem;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+        
+        .instructions ol {
+            padding-left: 1.5rem;
+            color: var(--text-light);
+        }
+        
+        .instructions li {
+            margin-bottom: 0.8rem;
+        }
+        
+        footer {
+            margin-top: 5rem;
+            text-align: center;
+            padding: 2rem 0;
+            border-top: 1px solid rgba(59, 89, 152, 0.1);
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--text-light);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+        }
+
+        .social-links a:hover {
+            color: var(--primary);
+            transform: translateY(-3px);
+            background: var(--gradient);
+            color: white;
+        }
+
+        .copyright {
+            color: var(--text-light);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .theme-toggle {
+                top: 15px;
+                right: 15px;
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .download-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-tiktok"></i> TikTok Downloader</h1>
+            <p class="subtitle">Download TikTok videos without watermark in high quality</p>
+        </header>
+        
+        <div class="downloader-card">
+            <div class="input-group">
+                <input type="url" class="url-input" id="urlInput" placeholder="Paste TikTok video URL here..." required>
+                
+                <button class="download-btn" id="downloadBtn">
+                    <i class="fas fa-download"></i> Download Video
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Fetching video information, please wait...</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+            </div>
+            
+            <div class="result-container" id="resultContainer">
+                <div class="video-info">
+                    <div class="video-title" id="videoTitle"></div>
+                    <div class="video-thumbnail" id="videoThumbnail"></div>
+                </div>
+                
+                <div class="download-options">
+                    <div class="download-option">
+                        <div class="option-title">Standard Quality</div>
+                        <a href="#" class="option-btn" id="downloadSd">
+                            <i class="fas fa-download"></i> Download SD
+                        </a>
+                    </div>
+                    
+                    <div class="download-option">
+                        <div class="option-title">High Quality</div>
+                        <a href="#" class="option-btn" id="downloadHd">
+                            <i class="fas fa-download"></i> Download HD
+                        </a>
+                    </div>
+                    
+                    <div class="download-option">
+                        <div class="option-title">Audio Only</div>
+                        <a href="#" class="option-btn" id="downloadMp3">
+                            <i class="fas fa-music"></i> Download MP3
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to use:</h3>
+            <ol>
+                <li>Open TikTok and find the video you want to download</li>
+                <li>Tap the "Share" button and copy the link</li>
+                <li>Paste the link in the input field above</li>
+                <li>Click the "Download Video" button</li>
+                <li>Choose your preferred download option (SD, HD, or MP3)</li>
+              <li>Follow My Channel for more tricks..</li>
+            </ol>
+        </div>
+
+        <footer>
+            <div class="social-links">
+                <a href="https://whatsapp.com/channel/0029VbBMotG6BIEp1o1lbI0a" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://youtube.com/@davidtechinc" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p class="copyright">© 2025 Program + TikTok Downloader. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const icon = themeToggle.querySelector('i');
+        const text = themeToggle.querySelector('span');
+        
+        // Check for saved user preference or use system preference
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const currentTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+        
+        // Apply the current theme
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateButton(currentTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            let newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateButton(newTheme);
+        });
+        
+        function updateButton(theme) {
+            if (theme === 'light') {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            } else {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            }
+        }
+
+        // TikTok downloader functionality
+        const urlInput = document.getElementById('urlInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const resultContainer = document.getElementById('resultContainer');
+        const videoTitle = document.getElementById('videoTitle');
+        const videoThumbnail = document.getElementById('videoThumbnail');
+        const downloadSd = document.getElementById('downloadSd');
+        const downloadHd = document.getElementById('downloadHd');
+        const downloadMp3 = document.getElementById('downloadMp3');
+
+        // Variables to store the current video data
+        let currentVideoData = null;
+
+        // Handle download button click
+        downloadBtn.addEventListener('click', fetchVideoInfo);
+
+        function fetchVideoInfo() {
+            const url = urlInput.value.trim();
+            
+            // Validate input
+            if (!url) {
+                showError('Please enter a TikTok URL');
+                return;
+            }
+            
+            // Check if it's a valid TikTok URL
+            if (!isValidTikTokUrl(url)) {
+                showError('Please enter a valid TikTok URL');
+                return;
+            }
+            
+            // Hide previous results and errors
+            resultContainer.style.display = 'none';
+            errorMessage.style.display = 'none';
+            
+            // Show loading state
+            loading.style.display = 'block';
+            downloadBtn.disabled = true;
+            
+            // Encode the URL for the API
+            const encodedUrl = encodeURIComponent(url);
+            const apiUrl = `https://downloading-web-db.vercel.app/tiktok?url=${encodedUrl}`;
+            
+            // Fetch video info from API
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.status && data.data) {
+                        currentVideoData = data.data;
+                        displayVideoInfo(data.data);
+                    } else {
+                        throw new Error('Failed to fetch video information');
+                    }
+                })
+                .catch(error => {
+                    showError('Error: ' + error.message);
+                })
+                .finally(() => {
+                    loading.style.display = 'none';
+                    downloadBtn.disabled = false;
+                });
+        }
+
+        function displayVideoInfo(videoData) {
+            
+            videoTitle.textContent = videoData.title || 'TikTok Video';
+            
+            
+            videoThumbnail.innerHTML = '';
+            if (videoData.thumbnail) {
+                const img = document.createElement('img');
+                img.src = videoData.thumbnail;
+                img.alt = 'Video thumbnail';
+                videoThumbnail.appendChild(img);
+            }
+            
+            // Generate filename from title
+            const filename = generateFilename(videoData.title || 'tiktok_video');
+            
+            // Set download links using the NEW download API
+            if (videoData.video_sd) {
+                const encodedVideoUrl = encodeURIComponent(videoData.video_sd);
+                downloadSd.href = `https://downloading-web-db.vercel.app/download?url=${encodedVideoUrl}&filename=${filename}_sd&ext=mp4`;
+                downloadSd.setAttribute('download', `${filename}_sd.mp4`);
+                downloadSd.onclick = (e) => {
+                    e.preventDefault();
+                    triggerDownload(downloadSd.href, `${filename}_sd.mp4`);
+                };
+            }
+            
+            if (videoData.video_hd) {
+                const encodedVideoUrl = encodeURIComponent(videoData.video_hd);
+                downloadHd.href = `https://downloading-web-db.vercel.app/download?url=${encodedVideoUrl}&filename=${filename}_hd&ext=mp4`;
+                downloadHd.setAttribute('download', `${filename}_hd.mp4`);
+                downloadHd.onclick = (e) => {
+                    e.preventDefault();
+                    triggerDownload(downloadHd.href, `${filename}_hd.mp4`);
+                };
+            }
+            
+            if (videoData.mp3) {
+                const encodedAudioUrl = encodeURIComponent(videoData.mp3);
+                downloadMp3.href = `https://downloading-web-db.vercel.app/download?url=${encodedAudioUrl}&filename=${filename}&ext=mp3`;
+                downloadMp3.setAttribute('download', `${filename}.mp3`);
+                downloadMp3.onclick = (e) => {
+                    e.preventDefault();
+                    triggerDownload(downloadMp3.href, `${filename}.mp3`);
+                };
+            }
+            
+            
+            resultContainer.style.display = 'block';
+            resultContainer.style.animation = 'slideIn 0.5s ease forwards';
+            
+            
+            setTimeout(() => {
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function triggerDownload(url, filename) {
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function generateFilename(title) {
+            // ton Q
+            return title
+                .replace(/[^a-zA-Z0-9\s]/g, '')
+                .replace(/\s+/g, '_')
+                .substring(0, 50)
+                .toLowerCase();
+        }
+
+        function isValidTikTokUrl(url) {
+            
+            const tiktokUrlPattern = /https?:\/\/(www\.)?(tiktok\.com|vt\.tiktok\.com)\/.+/;
+            return tiktokUrlPattern.test(url);
+        }
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
